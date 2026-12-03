@@ -30,7 +30,7 @@ function getComposition(total, width) {
   const columns = mobile ? Math.min(3, total) : total <= 3 ? total : total <= 6 ? 3 : 5
   const rows = Math.ceil(total / columns)
   const cardWidth = mobile
-    ? total > 6 ? 1.24 : total > 3 ? 1.36 : 1.55
+    ? total > 6 ? 1.34 : total > 3 ? 1.48 : 1.68
     : total === 1 ? 2.1 : total <= 3 ? 1.85 : total <= 6 ? 1.68 : 1.53
   const cardHeight = cardWidth * 1.32
   const stepX = cardWidth + (mobile ? 0.28 : total <= 3 ? 0.62 : 0.48)
@@ -161,14 +161,14 @@ function PhotoCard({
     if (selected && orbitRef.current) {
       targetPosition.set(0, 0, mobile ? 2.15 : 2.05)
       orbitRef.current.worldToLocal(targetPosition)
-      targetScale.setScalar(1.16)
+      targetScale.setScalar(mobile ? 1.5 : 1.16)
     } else {
       targetPosition.set(
         baseX + floatX,
         baseY + floatY,
         baseZ + floatZ + (anotherSelected ? -1.25 : hovered ? 0.35 : 0),
       )
-      targetScale.setScalar(anotherSelected ? 0.7 : hovered ? 1.045 : 1)
+      targetScale.setScalar(anotherSelected ? 0.7 : hovered ? (mobile ? 1.12 : 1.045) : 1)
     }
 
     const easing = reducedMotion ? 1 : 1 - Math.exp(-8 * delta)
