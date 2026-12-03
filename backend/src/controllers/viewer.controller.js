@@ -77,6 +77,10 @@ export async function submitViewerResponse(req, res, next) {
       return next(new ApiError(400, 'ANSWER_REQUIRED', 'Choose Yes or No before sending a response.'));
     }
 
+    if (req.body.answer === 'no' && !gift.surprise?.noButtonEnabled) {
+      return next(new ApiError(400, 'ANSWER_NOT_ALLOWED', 'This gift does not accept a No answer.'));
+    }
+
     const response = await saveGiftResponse({
       giftId: gift._id,
       viewerSessionId: req.viewer.viewerSessionId,

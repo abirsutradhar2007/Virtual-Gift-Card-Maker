@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import {
   applicationDefault,
   cert,
@@ -14,7 +15,11 @@ export function getFirebaseAuth() {
 
     if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
       credential = cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON));
-    } else if (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
+    } else if (
+      process.env.FIREBASE_PROJECT_ID
+      && process.env.FIREBASE_CLIENT_EMAIL
+      && process.env.FIREBASE_PRIVATE_KEY
+    ) {
       credential = cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
@@ -36,11 +41,25 @@ export function getFirebaseAuth() {
 }
 
 export function isFirebaseConfigured() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    try {
+      const credentials = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+      return Boolean(credentials.project_id && credentials.client_email && credentials.private_key);
+    } catch {
+      return false;
+    }
+  }
+
+  if (
+    process.env.FIREBASE_PROJECT_ID
+    && process.env.FIREBASE_CLIENT_EMAIL
+    && process.env.FIREBASE_PRIVATE_KEY
+  ) {
+    return true;
+  }
+
   return Boolean(
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-    || (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY)
-    || process.env.GOOGLE_APPLICATION_CREDENTIALS
-    || process.env.FIREBASE_PROJECT_ID
-    || process.env.GCLOUD_PROJECT,
+    process.env.GOOGLE_APPLICATION_CREDENTIALS
+    && existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS),
   );
 }

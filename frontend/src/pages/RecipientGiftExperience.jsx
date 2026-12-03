@@ -14,8 +14,15 @@ export default function RecipientGiftExperience({ gift, publicId, viewerToken })
   const [thankYouMessage, setThankYouMessage] = useState('')
   const [responseState, setResponseState] = useState('idle')
   const [responseError, setResponseError] = useState('')
-  const [noOffset, setNoOffset] = useState({ x: 0, y: 0 })
+  const [noOffsetIndex, setNoOffsetIndex] = useState(0)
   const [heroFailed, setHeroFailed] = useState(false)
+  const noOffsets = [
+    { x: 0, y: 0 },
+    { x: 60, y: -45 },
+    { x: -60, y: -45 },
+    { x: 50, y: 45 },
+    { x: -50, y: 45 },
+  ]
 
   const openGift = () => {
     setOpened(true)
@@ -27,6 +34,15 @@ export default function RecipientGiftExperience({ gift, publicId, viewerToken })
       behavior: reduceMotion ? 'auto' : 'smooth',
       block: 'start',
     })
+  }
+
+  const handleNoAnswer = () => {
+    if (gift.surprise.noButtonEnabled) {
+      setAnswer('no')
+      return
+    }
+
+    setNoOffsetIndex((current) => (current + 1) % noOffsets.length)
   }
 
   const submitResponse = async () => {
@@ -92,10 +108,10 @@ export default function RecipientGiftExperience({ gift, publicId, viewerToken })
               {gift.wishStatement}
             </p>
           )}
-          {gift.surprise?.enabled && gift.surprise.question?.trim() && (
+          {gift.surprise?.enabled && (
             <div className="mx-auto mt-7 max-w-xl rounded-2xl border border-white/35 bg-white/10 px-5 py-4 backdrop-blur-sm">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/80">One small surprise</p>
-              <p className="mt-2 font-serif text-xl leading-relaxed text-white sm:text-2xl">{gift.surprise.question}</p>
+              <p className="mt-2 font-serif text-xl leading-relaxed text-white sm:text-2xl">A little surprise is waiting inside.</p>
             </div>
           )}
           <Button type="button" variant="primary" className="mt-9 px-7" onClick={openGift}>
@@ -185,18 +201,19 @@ export default function RecipientGiftExperience({ gift, publicId, viewerToken })
             <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">{gift.surprise.question}</h2>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={() => setAnswer('yes')} aria-pressed={answer === 'yes'} className={`min-w-28 rounded-full px-6 py-3 text-sm font-semibold ${answer === 'yes' ? 'bg-everly-sage ring-2 ring-[#718276]/30' : 'bg-everly-sage/60 hover:bg-everly-sage'}`}>Yes</button>
-              {gift.surprise.noButtonEnabled && (
-                <button
-                  type="button"
-                  onPointerEnter={() => setNoOffset({ x: noOffset.x ? 0 : 18, y: noOffset.y ? 0 : -8 })}
-                  onClick={() => setAnswer('no')}
-                  aria-pressed={answer === 'no'}
-                  style={{ transform: `translate(${noOffset.x}px, ${noOffset.y}px)` }}
-                  className={`min-w-28 rounded-full border border-everly-coral px-6 py-3 text-sm font-semibold transition ${answer === 'no' ? 'bg-everly-soft-pink' : 'bg-white hover:bg-everly-soft-pink'}`}
-                >
-                  No
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleNoAnswer}
+                aria-pressed={answer === 'no'}
+                style={gift.surprise.noButtonEnabled
+                  ? undefined
+                  : {
+                    transform: `translate(${noOffsets[noOffsetIndex].x}px, ${noOffsets[noOffsetIndex].y}px)`,
+                  }}
+                className={`min-w-28 rounded-full border border-everly-coral px-6 py-3 text-sm font-semibold transition ${answer === 'no' ? 'bg-everly-soft-pink' : 'bg-white hover:bg-everly-soft-pink'}`}
+              >
+                No
+              </button>
             </div>
           </div>
         </section>
