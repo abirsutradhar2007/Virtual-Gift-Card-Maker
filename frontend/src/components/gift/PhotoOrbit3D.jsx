@@ -168,7 +168,7 @@ function PhotoCard({
         baseY + floatY,
         baseZ + floatZ + (anotherSelected ? -1.25 : hovered ? 0.35 : 0),
       )
-      targetScale.setScalar(anotherSelected ? 0.7 : hovered ? (mobile ? 1.12 : 1.045) : 1)
+      targetScale.setScalar(anotherSelected ? 0.7 : hovered ? (mobile ? 5.00 : 1.045) : 1)
     }
 
     const easing = reducedMotion ? 1 : 1 - Math.exp(-8 * delta)
